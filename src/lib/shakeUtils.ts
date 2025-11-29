@@ -47,17 +47,25 @@ export interface ShakeRecipe {
   totalCalories: number;
 }
 
-export function calculateRecipe(selectedIngredients: { ingredientId: string; quantity?: number }[]): ShakeRecipe {
+export function calculateRecipe(
+  selectedIngredients: { ingredientId: string; quantity?: number }[],
+  customIngredients: Ingredient[] = []
+): ShakeRecipe {
   let totalCalories = 0;
+  const allIngredients = [...INGREDIENTS, ...customIngredients];
+
   const ingredients = selectedIngredients.map((item) => {
-    const ingredient = INGREDIENTS.find((i) => i.id === item.ingredientId);
-    if (!ingredient) throw new Error(`Ingredient ${item.ingredientId} not found`);
+    const ingredient = allIngredients.find((i) => i.id === item.ingredientId);
+    if (!ingredient) {
+      // Fallback for unknown ingredients (shouldn't happen if flow is correct)
+      return null;
+    }
     
     const quantity = item.quantity || ingredient.defaultQuantity;
     totalCalories += quantity * ingredient.caloriesPerUnit;
     
     return { ingredient, quantity };
-  });
+  }).filter((item): item is { ingredient: Ingredient; quantity: number } => item !== null);
 
   return { ingredients, totalCalories: Math.round(totalCalories) };
 }

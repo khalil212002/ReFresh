@@ -10,15 +10,23 @@ function ResultContent() {
   const ingredientsParam = searchParams.get('ingredients');
   const sweetness = searchParams.get('sweetness') || '3';
   const thickness = searchParams.get('thickness') || '3';
+  const customParam = searchParams.get('custom');
   
   const selectedIds = ingredientsParam ? ingredientsParam.split(',') : [];
+  
+  // Parse custom ingredients
+  const customIngredients = customParam ? JSON.parse(decodeURIComponent(customParam)) : [];
 
-  const recipe = calculateRecipe(selectedIds.map(id => ({ ingredientId: id })));
+  const recipe = calculateRecipe(
+    selectedIds.map(id => ({ ingredientId: id })),
+    customIngredients
+  );
   const suggestions = getSuggestions(selectedIds);
 
   const handleAddSuggestion = (id: string) => {
     const newIds = [...selectedIds, id];
-    router.replace(`/result?ingredients=${newIds.join(',')}&sweetness=${sweetness}&thickness=${thickness}`);
+    // Keep custom ingredients in the URL
+    router.replace(`/result?ingredients=${newIds.join(',')}&sweetness=${sweetness}&thickness=${thickness}&custom=${customParam || ''}`);
   };
 
   return (

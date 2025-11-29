@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import IngredientSelector from '@/components/IngredientSelector';
+import { Ingredient } from '@/lib/shakeUtils';
 
 export default function Home() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [customIngredients, setCustomIngredients] = useState<Ingredient[]>([]);
   const [sweetness, setSweetness] = useState(3);
   const [thickness, setThickness] = useState(3);
   const router = useRouter();
@@ -18,9 +20,30 @@ export default function Home() {
     }
   };
 
+  const handleAddCustomIngredient = (name: string) => {
+    const newId = `custom_${Date.now()}`;
+    const newIngredient: Ingredient = {
+      id: newId,
+      name,
+      type: 'addin', // Default type for custom
+      defaultQuantity: 1,
+      unit: 'serving',
+      caloriesPerUnit: 50, // Estimate
+      color: '#e2e8f0'
+    };
+    setCustomIngredients([...customIngredients, newIngredient]);
+    setSelectedIds([...selectedIds, newId]);
+  };
+
   const handleShake = () => {
     if (selectedIds.length === 0) return;
-    router.push(`/result?ingredients=${selectedIds.join(',')}&sweetness=${sweetness}&thickness=${thickness}`);
+    
+    // Encode custom ingredients to pass via URL
+    // Only pass custom ingredients that are actually selected
+    const selectedCustom = customIngredients.filter(i => selectedIds.includes(i.id));
+    const customParam = encodeURIComponent(JSON.stringify(selectedCustom));
+    
+    router.push(`/result?ingredients=${selectedIds.join(',')}&sweetness=${sweetness}&thickness=${thickness}&custom=${customParam}`);
   };
 
   return (
@@ -33,7 +56,12 @@ export default function Home() {
       {/* Main Content - Scrollable Selector */}
       <main className="flex-1 px-6 overflow-y-auto custom-scrollbar pb-32">
         <div className="mb-8">
-          <IngredientSelector selectedIds={selectedIds} onSelect={handleSelect} />
+          <IngredientSelector 
+            selectedIds={selectedIds} 
+            onSelect={handleSelect}
+            customIngredients={customIngredients}
+            onAddCustomIngredient={handleAddCustomIngredient}
+          />
         </div>
 
         {/* Sliders */}
