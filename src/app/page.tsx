@@ -9,7 +9,7 @@ export default function Home() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [customIngredients, setCustomIngredients] = useState<Ingredient[]>([]);
   const [sweetness, setSweetness] = useState(3);
-  const [thickness, setThickness] = useState(3);
+  const [thickness, setThickness] = useState(2);
   const router = useRouter();
 
   const handleSelect = (id: string) => {
@@ -53,9 +53,15 @@ export default function Home() {
         <h1 className="text-3xl font-bold text-primary tracking-tight">ReFresh</h1>
       </header>
 
-      {/* Main Content - Scrollable Selector */}
-      <main className="flex-1 px-6 overflow-y-auto custom-scrollbar pb-32">
-        <div className="mb-8">
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col overflow-hidden">
+        {/* Ingredients Header */}
+        <div className="px-6 pb-2 pt-2 flex-none">
+          <h2 className="text-lg font-bold text-gray-800">Ingredients</h2>
+        </div>
+
+        {/* Scrollable Ingredients */}
+        <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-4">
           <IngredientSelector 
             selectedIds={selectedIds} 
             onSelect={handleSelect}
@@ -64,12 +70,16 @@ export default function Home() {
           />
         </div>
 
-        {/* Sliders */}
-        <div className="space-y-8">
+        {/* Fixed Sliders & Button */}
+        <div className="flex-none px-6 py-6 bg-white border-t border-gray-100 space-y-8 z-10">
           <div>
             <div className="flex justify-between mb-2">
-              <label className="text-sm font-medium text-gray-700">Sweetness</label>
-              <span className="text-sm text-gray-500 font-mono">{sweetness}/5</span>
+              <label className="text-sm font-medium text-gray-700">
+                {sweetness === 1 ? 'Not Sweet' :
+                 sweetness === 2 ? 'Less Sweet' :
+                 sweetness === 3 ? 'Regular Sweetness' : 
+                 sweetness === 4 ? 'Sweeter' : 'Sweetest'}
+              </label>
             </div>
             <input 
               type="range" 
@@ -83,62 +93,52 @@ export default function Home() {
             <div className="flex justify-between px-1 mt-2">
               {[1, 2, 3, 4, 5].map((step) => (
                 <div key={step} className="flex flex-col items-center gap-1 cursor-pointer" onClick={() => setSweetness(step)}>
-                  <div className={`w-1 h-1 rounded-full ${step <= sweetness ? 'bg-primary' : 'bg-gray-200'}`} />
-                  <span className={`text-[10px] ${step === sweetness ? 'text-primary font-bold' : 'text-gray-300'}`}>{step}</span>
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 </div>
               ))}
-            </div>
-            <div className="flex justify-between text-xs text-gray-400 mt-2 font-medium">
-              <span>Less Sweet</span>
-              <span>Very Sweet</span>
             </div>
           </div>
 
           <div>
             <div className="flex justify-between mb-2">
-              <label className="text-sm font-medium text-gray-700">Thickness</label>
-              <span className="text-sm text-gray-500 font-mono">{thickness}/5</span>
+              <label className="text-sm font-medium text-gray-700">
+                {thickness === 1 ? 'Thin' :
+                 thickness === 2 ? 'Regular Thickness' : 'Thickest'}
+              </label>
             </div>
             <input 
               type="range" 
               min="1" 
-              max="5" 
+              max="3" 
               step="1"
               value={thickness} 
               onChange={(e) => setThickness(parseInt(e.target.value))}
               className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <div className="flex justify-between px-1 mt-2">
-              {[1, 2, 3, 4, 5].map((step) => (
+              {[1, 2, 3].map((step) => (
                 <div key={step} className="flex flex-col items-center gap-1 cursor-pointer" onClick={() => setThickness(step)}>
-                  <div className={`w-1 h-1 rounded-full ${step <= thickness ? 'bg-primary' : 'bg-gray-200'}`} />
-                  <span className={`text-[10px] ${step === thickness ? 'text-primary font-bold' : 'text-gray-300'}`}>{step}</span>
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 </div>
               ))}
             </div>
-            <div className="flex justify-between text-xs text-gray-400 mt-2 font-medium">
-              <span>Thin</span>
-              <span>Thick</span>
-            </div>
           </div>
+
+          {/* Shake Button */}
+          <button
+            onClick={handleShake}
+            disabled={selectedIds.length === 0}
+            className={`
+              w-full py-4 rounded-full font-bold text-lg transition-all transform shadow-lg
+              ${selectedIds.length > 0 
+                ? 'bg-primary text-primary-foreground hover:bg-accent hover:shadow-xl hover:-translate-y-1' 
+                : 'bg-gray-100 text-gray-400 cursor-not-allowed'}
+            `}
+          >
+            {selectedIds.length > 0 ? 'Shake Shake! 🥤' : 'Pick ingredients first'}
+          </button>
         </div>
       </main>
-
-      {/* Bottom Action */}
-      <div className="fixed bottom-0 left-0 right-0 p-6 bg-white/90 backdrop-blur-md border-t border-gray-100 z-10">
-        <button
-          onClick={handleShake}
-          disabled={selectedIds.length === 0}
-          className={`
-            w-full py-4 rounded-full font-bold text-lg transition-all transform shadow-lg
-            ${selectedIds.length > 0 
-              ? 'bg-primary text-primary-foreground hover:bg-accent hover:shadow-xl hover:-translate-y-1' 
-              : 'bg-gray-100 text-gray-400 cursor-not-allowed'}
-          `}
-        >
-          {selectedIds.length > 0 ? 'Shake Shake! 🥤' : 'Pick ingredients first'}
-        </button>
-      </div>
     </div>
   );
 }

@@ -42,8 +42,6 @@ export default function IngredientSelector({
 
   return (
     <div className="flex flex-col h-full relative">
-      <h2 className="text-lg font-bold text-gray-800 mb-4">Ingredients</h2>
-      
       <div className="flex flex-wrap gap-3 pb-4">
         {sortedIngredients.map((ingredient) => {
           const isSelected = selectedIds.includes(ingredient.id);
@@ -74,12 +72,11 @@ export default function IngredientSelector({
           </button>
 
           {isMenuOpen && (
-            <>
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm" onClick={() => setIsMenuOpen(false)}>
               <div 
-                className="fixed inset-0 z-10" 
-                onClick={() => setIsMenuOpen(false)} 
-              />
-              <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-20 animate-in fade-in zoom-in-95 duration-200">
+                className="bg-white rounded-xl shadow-xl border border-gray-100 p-4 w-full max-w-sm animate-in fade-in zoom-in-95 duration-200"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <h3 className="text-sm font-semibold text-gray-700 mb-2">Add Custom Ingredient</h3>
                 <form onSubmit={handleCustomSubmit} className="flex flex-col gap-2">
                   <input
@@ -90,16 +87,25 @@ export default function IngredientSelector({
                     className="w-full px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
                     autoFocus
                   />
-                  <button 
-                    type="submit"
-                    disabled={!customName.trim()}
-                    className="w-full py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Add & Select
-                  </button>
+                  <div className="flex gap-2">
+                    <button 
+                      type="button"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="flex-1 py-2 rounded-lg bg-gray-100 text-gray-600 text-sm font-bold hover:bg-gray-200 transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button 
+                      type="submit"
+                      disabled={!customName.trim()}
+                      className="flex-1 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Add
+                    </button>
+                  </div>
                 </form>
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>
