@@ -74,24 +74,22 @@ export default function Home() {
         <div className="flex-none px-6 py-6 bg-white border-t border-gray-100 space-y-8 z-10">
           <div>
             <div className="flex justify-between mb-2">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-bold text-gray-700">
                 {sweetness === 1 ? 'Not Sweet' :
-                 sweetness === 2 ? 'Less Sweet' :
-                 sweetness === 3 ? 'Regular Sweetness' : 
-                 sweetness === 4 ? 'Sweeter' : 'Sweetest'}
+                 sweetness === 2 ? 'Regular' : 'Sweet'}
               </label>
             </div>
             <input 
               type="range" 
               min="1" 
-              max="5" 
+              max="3" 
               step="1"
               value={sweetness} 
               onChange={(e) => setSweetness(parseInt(e.target.value))}
               className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <div className="flex justify-between px-1 mt-2">
-              {[1, 2, 3, 4, 5].map((step) => (
+              {[1, 2, 3].map((step) => (
                 <div key={step} className="flex flex-col items-center gap-1 cursor-pointer" onClick={() => setSweetness(step)}>
                   <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 </div>
@@ -101,7 +99,7 @@ export default function Home() {
 
           <div>
             <div className="flex justify-between mb-2">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-bold text-gray-700">
                 {thickness === 1 ? 'Thin' :
                  thickness === 2 ? 'Regular Thickness' : 'Thickest'}
               </label>

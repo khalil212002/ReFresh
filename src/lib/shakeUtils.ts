@@ -15,31 +15,29 @@ export const INGREDIENTS: Ingredient[] = [
   { id: 'milk', name: 'Whole Milk', type: 'base', defaultQuantity: 250, unit: 'ml', caloriesPerUnit: 0.62, color: '#f8fafc' },
   { id: 'almond_milk', name: 'Almond Milk', type: 'base', defaultQuantity: 250, unit: 'ml', caloriesPerUnit: 0.15, color: '#f1f5f9' },
   { id: 'oat_milk', name: 'Oat Milk', type: 'base', defaultQuantity: 250, unit: 'ml', caloriesPerUnit: 0.45, color: '#fff7ed' },
-  { id: 'soy_milk', name: 'Soy Milk', type: 'base', defaultQuantity: 250, unit: 'ml', caloriesPerUnit: 0.43, color: '#fffbeb' },
-  { id: 'water', name: 'Water', type: 'base', defaultQuantity: 250, unit: 'ml', caloriesPerUnit: 0, color: '#e0f2fe' },
   { id: 'yogurt', name: 'Greek Yogurt', type: 'base', defaultQuantity: 150, unit: 'g', caloriesPerUnit: 0.59, color: '#f8fafc' },
   { id: 'coconut_water', name: 'Coconut Water', type: 'base', defaultQuantity: 250, unit: 'ml', caloriesPerUnit: 0.19, color: '#ecfeff' },
+  { id: 'water', name: 'Water', type: 'base', defaultQuantity: 250, unit: 'ml', caloriesPerUnit: 0, color: '#e0f2fe' },
 
-  // Fruits
+  // Fruits & Veg
   { id: 'banana', name: 'Banana', type: 'fruit', defaultQuantity: 1, unit: 'whole', caloriesPerUnit: 105, color: '#fef08a' },
   { id: 'strawberry', name: 'Strawberry', type: 'fruit', defaultQuantity: 5, unit: 'whole', caloriesPerUnit: 4, color: '#fca5a5' },
   { id: 'blueberry', name: 'Blueberry', type: 'fruit', defaultQuantity: 50, unit: 'g', caloriesPerUnit: 0.57, color: '#93c5fd' },
   { id: 'mango', name: 'Mango', type: 'fruit', defaultQuantity: 100, unit: 'g', caloriesPerUnit: 0.60, color: '#fcd34d' },
-  { id: 'raspberry', name: 'Raspberry', type: 'fruit', defaultQuantity: 50, unit: 'g', caloriesPerUnit: 0.52, color: '#fda4af' },
-  { id: 'pineapple', name: 'Pineapple', type: 'fruit', defaultQuantity: 100, unit: 'g', caloriesPerUnit: 0.50, color: '#fef3c7' },
+  { id: 'avocado', name: 'Avocado', type: 'fruit', defaultQuantity: 0.5, unit: 'whole', caloriesPerUnit: 160, color: '#dcfce7' },
   { id: 'spinach', name: 'Spinach', type: 'fruit', defaultQuantity: 30, unit: 'g', caloriesPerUnit: 0.23, color: '#bbf7d0' },
+  { id: 'kale', name: 'Kale', type: 'fruit', defaultQuantity: 30, unit: 'g', caloriesPerUnit: 0.49, color: '#15803d' },
 
   // Proteins
   { id: 'whey', name: 'Whey Protein', type: 'protein', defaultQuantity: 1, unit: 'scoop', caloriesPerUnit: 120, color: '#cbd5e1' },
-  { id: 'vegan_protein', name: 'Vegan Protein', type: 'protein', defaultQuantity: 1, unit: 'scoop', caloriesPerUnit: 110, color: '#d6d3d1' },
-  { id: 'collagen', name: 'Collagen', type: 'protein', defaultQuantity: 1, unit: 'scoop', caloriesPerUnit: 35, color: '#e2e8f0' },
+  { id: 'plant_protein', name: 'Plant Protein', type: 'protein', defaultQuantity: 1, unit: 'scoop', caloriesPerUnit: 110, color: '#d6d3d1' },
 
   // Add-ins
-  { id: 'honey', name: 'Honey', type: 'addin', defaultQuantity: 1, unit: 'tbsp', caloriesPerUnit: 64, color: '#fde047' },
-  { id: 'chia', name: 'Chia Seeds', type: 'addin', defaultQuantity: 1, unit: 'tbsp', caloriesPerUnit: 60, color: '#475569' },
   { id: 'pb', name: 'Peanut Butter', type: 'addin', defaultQuantity: 1, unit: 'tbsp', caloriesPerUnit: 94, color: '#d4d4d8' },
-  { id: 'cinnamon', name: 'Cinnamon', type: 'addin', defaultQuantity: 1, unit: 'tsp', caloriesPerUnit: 6, color: '#78350f' },
-  { id: 'matcha', name: 'Matcha', type: 'addin', defaultQuantity: 1, unit: 'tsp', caloriesPerUnit: 10, color: '#86efac' },
+  { id: 'honey', name: 'Honey', type: 'addin', defaultQuantity: 1, unit: 'tbsp', caloriesPerUnit: 64, color: '#fde047' },
+  { id: 'oats', name: 'Rolled Oats', type: 'addin', defaultQuantity: 40, unit: 'g', caloriesPerUnit: 3.89, color: '#fef3c7' },
+  { id: 'chia', name: 'Chia Seeds', type: 'addin', defaultQuantity: 1, unit: 'tbsp', caloriesPerUnit: 60, color: '#475569' },
+  { id: 'ice', name: 'Ice Cubes', type: 'addin', defaultQuantity: 4, unit: 'cubes', caloriesPerUnit: 0, color: '#e0f2fe' },
 ];
 
 export interface ShakeRecipe {
