@@ -1,49 +1,31 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import IngredientSelector from '@/components/IngredientSelector';
-import { Ingredient } from '@/lib/shakeUtils';
+import { submitShake } from '@/lib/shakeUtils';
 
 export default function Home() {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [customIngredients, setCustomIngredients] = useState<Ingredient[]>([]);
+  const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
+  const [customIngredients, setCustomIngredients] = useState<string[]>([]);
   const [sweetness, setSweetness] = useState(3);
   const [thickness, setThickness] = useState(2);
-  const router = useRouter();
 
-  const handleSelect = (id: string) => {
-    if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter((i) => i !== id));
+  const handleSelect = (ingredient: string) => {
+    if (selectedIngredients.includes(ingredient)) {
+      setSelectedIngredients(selectedIngredients.filter((i) => i !== ingredient));
     } else {
-      setSelectedIds([...selectedIds, id]);
+      setSelectedIngredients([...selectedIngredients, ingredient]);
     }
   };
 
   const handleAddCustomIngredient = (name: string) => {
-    const newId = `custom_${Date.now()}`;
-    const newIngredient: Ingredient = {
-      id: newId,
-      name,
-      type: 'addin', // Default type for custom
-      defaultQuantity: 1,
-      unit: 'serving',
-      caloriesPerUnit: 50, // Estimate
-      color: '#e2e8f0'
-    };
-    setCustomIngredients([...customIngredients, newIngredient]);
-    setSelectedIds([...selectedIds, newId]);
+    setCustomIngredients([...customIngredients, name]);
+    setSelectedIngredients([...selectedIngredients, name]);
   };
 
   const handleShake = () => {
-    if (selectedIds.length === 0) return;
-    
-    // Encode custom ingredients to pass via URL
-    // Only pass custom ingredients that are actually selected
-    const selectedCustom = customIngredients.filter(i => selectedIds.includes(i.id));
-    const customParam = encodeURIComponent(JSON.stringify(selectedCustom));
-    
-    router.push(`/result?ingredients=${selectedIds.join(',')}&sweetness=${sweetness}&thickness=${thickness}&custom=${customParam}`);
+    if (selectedIngredients.length === 0) return;
+    submitShake(selectedIngredients, sweetness, thickness);
   };
 
   return (
@@ -63,7 +45,7 @@ export default function Home() {
         {/* Scrollable Ingredients */}
         <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-4">
           <IngredientSelector 
-            selectedIds={selectedIds} 
+            selectedIngredients={selectedIngredients} 
             onSelect={handleSelect}
             customIngredients={customIngredients}
             onAddCustomIngredient={handleAddCustomIngredient}
@@ -125,15 +107,15 @@ export default function Home() {
           {/* Shake Button */}
           <button
             onClick={handleShake}
-            disabled={selectedIds.length === 0}
+            disabled={selectedIngredients.length === 0}
             className={`
               w-full py-4 rounded-full font-bold text-lg transition-all transform shadow-lg
-              ${selectedIds.length > 0 
+              ${selectedIngredients.length > 0 
                 ? 'bg-primary text-primary-foreground hover:bg-accent hover:shadow-xl hover:-translate-y-1' 
                 : 'bg-gray-100 text-gray-400 cursor-not-allowed'}
             `}
           >
-            {selectedIds.length > 0 ? 'Shake Shake! 🥤' : 'Pick ingredients first'}
+            {selectedIngredients.length > 0 ? 'Shake Shake! 🥤' : 'Pick ingredients first'}
           </button>
         </div>
       </main>

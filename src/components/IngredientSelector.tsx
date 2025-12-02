@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { INGREDIENTS, Ingredient, getIngredientEmoji } from '../lib/shakeUtils';
+import { INGREDIENTS } from '../lib/shakeUtils';
 
 interface IngredientSelectorProps {
-  selectedIds: string[];
-  onSelect: (id: string) => void;
-  customIngredients: Ingredient[];
+  selectedIngredients: string[];
+  onSelect: (ingredient: string) => void;
+  customIngredients: string[];
   onAddCustomIngredient: (name: string) => void;
 }
 
 export default function IngredientSelector({ 
-  selectedIds, 
+  selectedIngredients, 
   onSelect, 
   customIngredients, 
   onAddCustomIngredient 
@@ -24,8 +24,8 @@ export default function IngredientSelector({
 
   // Sort: Selected first, then others
   const sortedIngredients = [...allIngredients].sort((a, b) => {
-    const aSelected = selectedIds.includes(a.id);
-    const bSelected = selectedIds.includes(b.id);
+    const aSelected = selectedIngredients.includes(a);
+    const bSelected = selectedIngredients.includes(b);
     if (aSelected && !bSelected) return -1;
     if (!aSelected && bSelected) return 1;
     return 0;
@@ -44,11 +44,11 @@ export default function IngredientSelector({
     <div className="flex flex-col h-full relative">
       <div className="flex flex-wrap gap-3 pb-4">
         {sortedIngredients.map((ingredient) => {
-          const isSelected = selectedIds.includes(ingredient.id);
+          const isSelected = selectedIngredients.includes(ingredient);
           return (
             <button
-              key={ingredient.id}
-              onClick={() => onSelect(ingredient.id)}
+              key={ingredient}
+              onClick={() => onSelect(ingredient)}
               className={`
                 px-4 py-2 rounded-full border transition-all duration-300 flex items-center gap-2 text-sm font-medium
                 ${isSelected 
@@ -56,8 +56,7 @@ export default function IngredientSelector({
                   : 'bg-white border-gray-200 text-gray-600 hover:border-primary/50 hover:bg-secondary/30'}
               `}
             >
-              <span>{getIngredientEmoji(ingredient.type)}</span>
-              <span>{ingredient.name}</span>
+              <span>{ingredient}</span>
             </button>
           );
         })}
