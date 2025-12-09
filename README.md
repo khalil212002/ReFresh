@@ -2,6 +2,7 @@
 
 ReFresh is an AI-powered smoothie recipe generator that helps you create delicious shakes based on the ingredients you have at home. Powered by Google's Gemini API, it crafts the perfect recipe tailored to your sweetness and thickness preferences.
 
+> **Note**: The majority of this project's code, design, and documentation was created on Google's Antigravity IDE.
 
 ## Features ✨
 
