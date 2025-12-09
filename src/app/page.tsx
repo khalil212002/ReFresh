@@ -1,14 +1,38 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import IngredientSelector from '@/components/IngredientSelector';
-import { submitShake } from '@/lib/shakeUtils';
+import { submitShake, INGREDIENTS } from '@/lib/shakeUtils';
 
 export default function Home() {
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
   const [customIngredients, setCustomIngredients] = useState<string[]>([]);
+  const [hiddenIngredients, setHiddenIngredients] = useState<string[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [sweetness, setSweetness] = useState(3);
   const [thickness, setThickness] = useState(2);
+
+  // Load from LocalStorage on mount
+  useEffect(() => {
+    const savedCustom = localStorage.getItem('customIngredients');
+    const savedHidden = localStorage.getItem('hiddenIngredients');
+    
+    if (savedCustom) {
+      setCustomIngredients(JSON.parse(savedCustom));
+    }
+    if (savedHidden) {
+      setHiddenIngredients(JSON.parse(savedHidden));
+    }
+    setIsLoaded(true);
+  }, []);
+
+  // Save to LocalStorage on change
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('customIngredients', JSON.stringify(customIngredients));
+      localStorage.setItem('hiddenIngredients', JSON.stringify(hiddenIngredients));
+    }
+  }, [customIngredients, hiddenIngredients, isLoaded]);
 
   const handleSelect = (ingredient: string) => {
     if (selectedIngredients.includes(ingredient)) {
@@ -22,6 +46,20 @@ export default function Home() {
     setCustomIngredients([...customIngredients, name]);
     setSelectedIngredients([...selectedIngredients, name]);
   };
+
+  const handleDeleteIngredient = (ingredient: string) => {
+    if (customIngredients.includes(ingredient)) {
+      setCustomIngredients(customIngredients.filter((i) => i !== ingredient));
+    } else {
+      setHiddenIngredients([...hiddenIngredients, ingredient]);
+    }
+    
+    if (selectedIngredients.includes(ingredient)) {
+      setSelectedIngredients(selectedIngredients.filter((i) => i !== ingredient));
+    }
+  };
+
+  const displayedIngredients = [...INGREDIENTS.filter(i => !hiddenIngredients.includes(i)), ...customIngredients];
 
   const handleShake = () => {
     if (selectedIngredients.length === 0) return;
@@ -44,12 +82,20 @@ export default function Home() {
 
         {/* Scrollable Ingredients */}
         <div className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-4">
-          <IngredientSelector 
-            selectedIngredients={selectedIngredients} 
-            onSelect={handleSelect}
-            customIngredients={customIngredients}
-            onAddCustomIngredient={handleAddCustomIngredient}
-          />
+          {isLoaded ? (
+            <IngredientSelector 
+              ingredients={displayedIngredients}
+              selectedIngredients={selectedIngredients} 
+              onSelect={handleSelect}
+              onDelete={handleDeleteIngredient}
+              customIngredients={customIngredients}
+              onAddCustomIngredient={handleAddCustomIngredient}
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full">
+              <div className="animate-pulse text-gray-400 text-sm">Loading ingredients...</div>
+            </div>
+          )}
         </div>
 
         {/* Fixed Sliders & Button */}

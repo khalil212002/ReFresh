@@ -1,29 +1,31 @@
 'use client';
 
-import { useState } from 'react';
-import { INGREDIENTS } from '../lib/shakeUtils';
+import { useState, useRef } from 'react';
 
 interface IngredientSelectorProps {
+  ingredients: string[];
   selectedIngredients: string[];
   onSelect: (ingredient: string) => void;
+  onDelete: (ingredient: string) => void;
   customIngredients: string[];
   onAddCustomIngredient: (name: string) => void;
 }
 
 export default function IngredientSelector({ 
+  ingredients,
   selectedIngredients, 
   onSelect, 
+  onDelete,
   customIngredients, 
   onAddCustomIngredient 
 }: IngredientSelectorProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [customName, setCustomName] = useState('');
-
-  // Combine default and custom ingredients
-  const allIngredients = [...INGREDIENTS, ...customIngredients];
+  const [ingredientToDelete, setIngredientToDelete] = useState<string | null>(null);
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
 
   // Sort: Selected first, then others
-  const sortedIngredients = [...allIngredients].sort((a, b) => {
+  const sortedIngredients = [...ingredients].sort((a, b) => {
     const aSelected = selectedIngredients.includes(a);
     const bSelected = selectedIngredients.includes(b);
     if (aSelected && !bSelected) return -1;
@@ -40,6 +42,25 @@ export default function IngredientSelector({
     }
   };
 
+  const handleTouchStart = (ingredient: string) => {
+    longPressTimer.current = setTimeout(() => {
+      setIngredientToDelete(ingredient);
+    }, 500);
+  };
+
+  const handleTouchEnd = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+    }
+  };
+
+  const confirmDelete = () => {
+    if (ingredientToDelete) {
+      onDelete(ingredientToDelete);
+      setIngredientToDelete(null);
+    }
+  };
+
   return (
     <div className="flex flex-col h-full relative">
       <div className="flex flex-wrap gap-3 pb-4">
@@ -49,8 +70,13 @@ export default function IngredientSelector({
             <button
               key={ingredient}
               onClick={() => onSelect(ingredient)}
+              onMouseDown={() => handleTouchStart(ingredient)}
+              onMouseUp={handleTouchEnd}
+              onMouseLeave={handleTouchEnd}
+              onTouchStart={() => handleTouchStart(ingredient)}
+              onTouchEnd={handleTouchEnd}
               className={`
-                px-4 py-2 rounded-full border transition-all duration-300 flex items-center gap-2 text-sm font-medium
+                px-4 py-2 rounded-full border transition-all duration-300 flex items-center gap-2 text-sm font-medium select-none
                 ${isSelected 
                   ? 'bg-primary text-primary-foreground border-primary shadow-md scale-105' 
                   : 'bg-white border-gray-200 text-gray-600 hover:border-primary/50 hover:bg-secondary/30'}
@@ -108,6 +134,37 @@ export default function IngredientSelector({
           )}
         </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {ingredientToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm" onClick={() => setIngredientToDelete(null)}>
+          <div 
+            className="bg-white rounded-xl shadow-xl border border-gray-100 p-4 w-full max-w-sm animate-in fade-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-sm font-semibold text-gray-700 mb-2">Delete Ingredient?</h3>
+            <p className="text-sm text-gray-500 mb-4">
+              Are you sure you want to remove <span className="font-bold text-gray-700">{ingredientToDelete}</span> from the list?
+            </p>
+            <div className="flex gap-2">
+              <button 
+                type="button"
+                onClick={() => setIngredientToDelete(null)}
+                className="flex-1 py-2 rounded-lg bg-gray-100 text-gray-600 text-sm font-bold hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button 
+                type="button"
+                onClick={confirmDelete}
+                className="flex-1 py-2 rounded-lg bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
