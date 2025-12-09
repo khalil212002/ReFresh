@@ -1,3 +1,5 @@
+'use server';
+
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const apiKey = process.env.GEMINI_API_KEY;
@@ -42,25 +44,34 @@ if (!apiKey) {
 
 const genAI = new GoogleGenerativeAI(apiKey || "");
 
-export async function generateShake(userIngredients: string[], thickness: string, sweetness: string) {
+export async function generateShake(userIngredients: string[], thickness: number, sweetness: number) {
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not defined");
   }
   
   try {
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-1.5-flash",
+      model: "gemini-2.5-flash",
       systemInstruction: systemInstruction
     });
 
     const userPrompt = `Ingredients: ${userIngredients.join(", ")}
-Thickness: ${thickness}
-Sweetness: ${sweetness}`;
+Thickness: ${thickness == -1? "Thin" : thickness == 0? "Regular" : "Thick"}
+Sweetness: ${sweetness == -1? "Less Sweet" : sweetness == 0? "Regular" : "More Sweet"}`;
 
     const result = await model.generateContent(userPrompt);
     const response = await result.response;
     const text = response.text();
-    return text;
+    
+    // Clean markdown formatting if present
+    const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
+    
+    try {
+      return JSON.parse(cleanText);
+    } catch (e) {
+      console.error("Failed to parse JSON:", text);
+      throw new Error("Failed to parse recipe data");
+    }
   } catch (error) {
     console.error("Error calling Gemini API:", error);
     throw error;

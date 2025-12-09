@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import IngredientSelector from '@/components/IngredientSelector';
-import { submitShake, INGREDIENTS } from '@/lib/shakeUtils';
+import { generateShake } from '@/lib/gemini';
+import { INGREDIENTS } from '@/lib/shakeUtils';
 
 export default function Home() {
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
@@ -11,6 +13,9 @@ export default function Home() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [sweetness, setSweetness] = useState(3);
   const [thickness, setThickness] = useState(2);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const isGeneratingRef = useRef(false);
+  const router = useRouter();
 
   // Load from LocalStorage on mount
   useEffect(() => {
@@ -61,9 +66,22 @@ export default function Home() {
 
   const displayedIngredients = [...INGREDIENTS.filter(i => !hiddenIngredients.includes(i)), ...customIngredients];
 
-  const handleShake = () => {
-    if (selectedIngredients.length === 0) return;
-    submitShake(selectedIngredients, sweetness, thickness);
+  const handleShake = async () => {
+    if (selectedIngredients.length === 0 || isGeneratingRef.current) return;
+    
+    isGeneratingRef.current = true;
+    setIsGenerating(true);
+    try {
+      const result = await generateShake(selectedIngredients, thickness, sweetness);
+      localStorage.setItem('lastGeneratedRecipe', JSON.stringify(result));
+      router.push('/result');
+    } catch (error) {
+      console.error("Error generating shake:", error);
+      alert("Failed to generate recipe. Please try again.");
+    } finally {
+      isGeneratingRef.current = false;
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -103,21 +121,21 @@ export default function Home() {
           <div>
             <div className="flex justify-between mb-2">
               <label className="text-sm font-bold text-gray-700">
-                {sweetness === 1 ? 'Not Sweet' :
-                 sweetness === 2 ? 'Regular' : 'Sweet'}
+                {sweetness === -1 ? 'Not Sweet' :
+                 sweetness === 0 ? 'Regular' : 'Sweet'}
               </label>
             </div>
             <input 
               type="range" 
-              min="1" 
-              max="3" 
+              min="-1" 
+              max="1" 
               step="1"
               value={sweetness} 
               onChange={(e) => setSweetness(parseInt(e.target.value))}
               className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <div className="flex justify-between px-1 mt-2">
-              {[1, 2, 3].map((step) => (
+              {[-1, 0, 1].map((step) => (
                 <div key={step} className="flex flex-col items-center gap-1 cursor-pointer" onClick={() => setSweetness(step)}>
                   <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 </div>
@@ -128,21 +146,21 @@ export default function Home() {
           <div>
             <div className="flex justify-between mb-2">
               <label className="text-sm font-bold text-gray-700">
-                {thickness === 1 ? 'Thin' :
-                 thickness === 2 ? 'Regular Thickness' : 'Thickest'}
+                {thickness === -1 ? 'Thin' :
+                 thickness === 0 ? 'Regular Thickness' : 'Thickest'}
               </label>
             </div>
             <input 
               type="range" 
-              min="1" 
-              max="3" 
+              min="-1" 
+              max="1" 
               step="1"
               value={thickness} 
               onChange={(e) => setThickness(parseInt(e.target.value))}
               className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <div className="flex justify-between px-1 mt-2">
-              {[1, 2, 3].map((step) => (
+              {[-1, 0, 1].map((step) => (
                 <div key={step} className="flex flex-col items-center gap-1 cursor-pointer" onClick={() => setThickness(step)}>
                   <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                 </div>
@@ -152,16 +170,17 @@ export default function Home() {
 
           {/* Shake Button */}
           <button
+            type="button"
             onClick={handleShake}
-            disabled={selectedIngredients.length === 0}
+            disabled={selectedIngredients.length === 0 || isGenerating}
             className={`
               w-full py-4 rounded-full font-bold text-lg transition-all transform shadow-lg
-              ${selectedIngredients.length > 0 
+              ${selectedIngredients.length > 0 && !isGenerating
                 ? 'bg-primary text-primary-foreground hover:bg-accent hover:shadow-xl hover:-translate-y-1' 
                 : 'bg-gray-100 text-gray-400 cursor-not-allowed'}
             `}
           >
-            {selectedIngredients.length > 0 ? 'Shake Shake! 🥤' : 'Pick ingredients first'}
+            {isGenerating ? 'Shaking... 🥤' : selectedIngredients.length > 0 ? 'Shake Shake! 🥤' : 'Pick ingredients first'}
           </button>
         </div>
       </main>
