@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ReFresh 🥤
 
-## Getting Started
+ReFresh is an AI-powered smoothie recipe generator that helps you create delicious shakes based on the ingredients you have at home. Powered by Google's Gemini API, it crafts the perfect recipe tailored to your sweetness and thickness preferences.
 
-First, run the development server:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features ✨
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **AI Recipe Generation**: Select your ingredients, and let Gemini create a unique smoothie recipe for you.
+- **Customizable Preferences**: Adjust sweetness and thickness levels to your liking.
+- **Smart Suggestions**: The AI suggests missing ingredients to balance flavor and texture.
+- **Save Favorites**: Save your best creations to your personal "Saved Shakes" list.
+- **Share Recipes**: Generate a unique link to share your recipes with friends.
+- **Ingredient Management**: Add custom ingredients or remove unwanted ones.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack 🛠️
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Framework**: [Next.js 15](https://nextjs.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **AI**: [Google Gemini API](https://ai.google.dev/)
+- **Icons**: Lucide React
 
-## Learn More
+## Getting Started 🚀
 
-To learn more about Next.js, take a look at the following resources:
+### Prerequisites
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Node.js 18+ installed.
+- A Google Gemini API Key.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Installation
 
-## Deploy on Vercel
+1.  Clone the repository:
+    ```bash
+    git clone https://github.com/yourusername/refresh.git
+    cd refresh
+    ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2.  Install dependencies:
+    ```bash
+    npm install
+    ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3.  Set up environment variables:
+    Create a `.env.local` file in the root directory and add your Gemini API key:
+    ```env
+    NEXT_PUBLIC_GEMINI_API_KEY=your_api_key_here
+    ```
+
+4.  Run the development server:
+    ```bash
+    npm run dev
+    ```
+
+5.  Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Usage 📖
+
+1.  **Pick Ingredients**: Tap on the ingredients you have available. Long-press to delete custom ones.
+2.  **Customize**: Use the sliders to set your desired sweetness and thickness.
+3.  **Shake!**: Click "Shake Shake!" to generate your recipe.
+4.  **View & Save**: See your recipe, including AI suggestions. Click "Save" to keep it for later.
+5.  **Share**: Click the "Share" button to send the recipe to a friend.
+
+## License 📄
+
+This project is licensed under the MIT License.
