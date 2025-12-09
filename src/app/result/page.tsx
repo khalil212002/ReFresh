@@ -52,6 +52,35 @@ export default function ResultPage() {
     setIsSaved(true);
   };
 
+  const handleShare = async () => {
+    if (!recipe) return;
+
+    // Encode recipe data to Base64 (handling Unicode)
+    const jsonString = JSON.stringify(recipe);
+    const encodedData = btoa(encodeURIComponent(jsonString).replace(/%([0-9A-F]{2})/g,
+        function toSolidBytes(match, p1) {
+            return String.fromCharCode(parseInt(p1, 16));
+    }));
+    
+    const shareUrl = `${window.location.origin}/share?data=${encodedData}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Check out this ${recipe.smoothie_name} recipe!`,
+          text: `I made a delicious ${recipe.smoothie_name} with ReFresh!`,
+          url: shareUrl,
+        });
+      } catch (error) {
+        console.log('Error sharing:', error);
+      }
+    } else {
+      // Fallback for browsers that don't support navigator.share
+      navigator.clipboard.writeText(shareUrl);
+      alert('Link copied to clipboard!');
+    }
+  };
+
   if (!recipe) {
     return (
       <div className="h-screen flex items-center justify-center bg-white">
@@ -102,6 +131,12 @@ export default function ResultPage() {
         >
           Back
         </button>
+        <button
+          onClick={handleShare}
+          className="flex-1 py-4 rounded-full font-bold text-lg bg-blue-500 text-white hover:bg-blue-600 transition-all shadow-lg"
+        >
+          Share 🔗
+        </button>
         {!recipe.date && (
           <button
             onClick={handleSave}
@@ -113,7 +148,7 @@ export default function ResultPage() {
                 : 'bg-primary text-primary-foreground hover:bg-accent hover:shadow-xl hover:-translate-y-1'}
             `}
           >
-            {isSaved ? 'Saved! ✅' : 'Save Recipe 💾'}
+            {isSaved ? 'Saved! ✅' : 'Save 💾'}
           </button>
         )}
       </div>
