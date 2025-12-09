@@ -11,8 +11,8 @@ export default function Home() {
   const [customIngredients, setCustomIngredients] = useState<string[]>([]);
   const [hiddenIngredients, setHiddenIngredients] = useState<string[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [sweetness, setSweetness] = useState(3);
-  const [thickness, setThickness] = useState(2);
+  const [sweetness, setSweetness] = useState(0);
+  const [thickness, setThickness] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
   const isGeneratingRef = useRef(false);
   const router = useRouter();
