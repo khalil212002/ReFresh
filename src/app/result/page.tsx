@@ -13,10 +13,12 @@ interface Ingredient {
 interface Recipe {
   smoothie_name: string;
   recipe: Ingredient[];
+  date?: string;
 }
 
 export default function ResultPage() {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -33,6 +35,23 @@ export default function ResultPage() {
     }
   }, [router]);
 
+  const handleSave = () => {
+    if (!recipe) return;
+    
+    const savedRecipes = localStorage.getItem('savedRecipes');
+    const recipes = savedRecipes ? JSON.parse(savedRecipes) : [];
+    
+    // Check if already saved (optional, but good UX)
+    // For now, just append
+    const newRecipe = { ...recipe, date: new Date().toISOString() };
+    recipes.push(newRecipe);
+    
+    localStorage.setItem('savedRecipes', JSON.stringify(recipes));
+    // Update current recipe to include date so button disappears
+    setRecipe(newRecipe);
+    setIsSaved(true);
+  };
+
   if (!recipe) {
     return (
       <div className="h-screen flex items-center justify-center bg-white">
@@ -47,7 +66,7 @@ export default function ResultPage() {
         <h1 className="text-3xl font-bold text-primary tracking-tight">Your Shake</h1>
       </header>
 
-      <main className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-24">
+      <main className="flex-1 overflow-y-auto custom-scrollbar px-6 pb-32">
         <div className="space-y-6">
           <div className="bg-primary/5 rounded-2xl p-6 border border-primary/10">
             <h2 className="text-2xl font-bold text-gray-800 mb-2">{recipe.smoothie_name}</h2>
@@ -76,13 +95,27 @@ export default function ResultPage() {
         </div>
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 p-6 bg-white border-t border-gray-100">
+      <div className="fixed bottom-0 left-0 right-0 p-6 bg-white border-t border-gray-100 flex gap-3">
         <button
           onClick={() => router.push('/')}
-          className="w-full py-4 rounded-full font-bold text-lg bg-primary text-primary-foreground hover:bg-accent hover:shadow-xl transition-all transform hover:-translate-y-1 shadow-lg"
+          className="flex-1 py-4 rounded-full font-bold text-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all"
         >
-          Shake Again! 🔄
+          Back
         </button>
+        {!recipe.date && (
+          <button
+            onClick={handleSave}
+            disabled={isSaved}
+            className={`
+              flex-1 py-4 rounded-full font-bold text-lg transition-all transform shadow-lg
+              ${isSaved 
+                ? 'bg-green-500 text-white cursor-default' 
+                : 'bg-primary text-primary-foreground hover:bg-accent hover:shadow-xl hover:-translate-y-1'}
+            `}
+          >
+            {isSaved ? 'Saved! ✅' : 'Save Recipe 💾'}
+          </button>
+        )}
       </div>
     </div>
   );

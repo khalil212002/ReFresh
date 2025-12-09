@@ -87,8 +87,15 @@ export default function Home() {
   return (
     <div className="h-screen bg-white font-[family-name:var(--font-sans)] flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="px-6 py-6 flex-none">
+      <header className="px-6 py-6 flex-none flex items-center justify-between">
         <h1 className="text-3xl font-bold text-primary tracking-tight">ReFresh</h1>
+        <button 
+          onClick={() => router.push('/saved')}
+          className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+          aria-label="Saved Recipes"
+        >
+          📜
+        </button>
       </header>
 
       {/* Main Content */}
